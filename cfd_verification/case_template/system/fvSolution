@@ -20,6 +20,11 @@ solvers
         relTol          0.1;
     }
 
+    Phi
+    {
+        $p;                                // velocity potential for potentialFoam init
+    }
+
     "(U|k|epsilon|omega|nuTilda)"
     {
         solver          smoothSolver;       // Table 2: Velocity solver = Smooth solver
