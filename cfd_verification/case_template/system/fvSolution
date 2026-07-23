@@ -1,0 +1,63 @@
+/*--------------------------------*- C++ -*----------------------------*\
+  Solver settings from the paper's Table 2 (pressure = GAMG, velocity =
+  smoothSolver, 2 non-orthogonal corrector loops).
+\*------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+solvers
+{
+    p
+    {
+        solver          GAMG;              // Table 2: Pressure solver = GAMG
+        smoother        GaussSeidel;
+        tolerance       1e-06;
+        relTol          0.1;
+    }
+
+    "(U|k|epsilon|omega|nuTilda)"
+    {
+        solver          smoothSolver;       // Table 2: Velocity solver = Smooth solver
+        smoother        GaussSeidel;
+        tolerance       1e-08;
+        relTol          0.1;
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 2;             // Table 2
+    consistent      no;
+
+    residualControl
+    {
+        p               1e-5;
+        U               1e-5;
+        "(k|epsilon|omega|nuTilda)" 1e-5;
+    }
+}
+
+potentialFlow
+{
+    nNonOrthogonalCorrectors 10;
+}
+
+relaxationFactors
+{
+    equations
+    {
+        U               0.9;
+        "(k|epsilon|omega|nuTilda)" 0.7;
+    }
+    fields
+    {
+        p               0.3;
+    }
+}
+
+// ************************************************************************* //

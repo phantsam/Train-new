@@ -1,0 +1,24 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      turbulenceProperties;
+}
+
+// The paper (Tables 1-2) specifies boundary conditions and discretization
+// schemes but does NOT name a turbulence closure model. k-omega SST is used
+// here because it is the standard choice for this exact class of problem
+// (steady RANS, external vehicle aerodynamics, simpleFoam) in OpenFOAM's own
+// motorBike tutorial. Swap to kEpsilon below if you know the paper used that
+// instead.
+simulationType  RAS;
+
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+}
+
+// ************************************************************************* //

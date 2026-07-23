@@ -1,0 +1,47 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      omega;
+}
+
+dimensions      [0 0 -1 0 0 0 0];
+
+// omega = k^0.5 / (Cmu^0.25 * l), l = 0.07 * Lref (Lref = 3.5 m car length)
+internalField   uniform 5.07;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 5.07;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 5.07;
+        value           uniform 5.07;
+    }
+    sides
+    {
+        type            symmetry;
+    }
+    top
+    {
+        type            symmetry;
+    }
+    road
+    {
+        type            omegaWallFunction;
+        value           uniform 5.07;
+    }
+    car
+    {
+        type            omegaWallFunction;
+        value           uniform 5.07;
+    }
+}
+
+// ************************************************************************* //

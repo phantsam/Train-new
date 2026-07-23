@@ -1,0 +1,86 @@
+/*--------------------------------*- C++ -*----------------------------*\
+  Background block for the virtual wind tunnel.
+  Domain size fixed by the paper: height 8 m, width 14 m, length 54 m.
+  Flow direction = x, width = y, height (up from road) = z.
+  Car is normalized to 3.5 m length and placed with a 12 m upstream fetch
+  (car nose at x=0); this placement is NOT specified in the paper and is
+  our assumption -- adjust xMin/xMax below if you know the true placement.
+\*------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+convertToMeters 1;
+
+// Domain extents (paper: 8 x 14 x 54 m)
+xMin   -12;
+xMax    42;
+yMin    -7;
+yMax     7;
+zMin     0;
+zMax     8;
+
+// Background cell size (coarse; snappyHexMesh refines near the car & road)
+nx  108;
+ny  28;
+nz  16;
+
+vertices
+(
+    ($xMin $yMin $zMin)
+    ($xMax $yMin $zMin)
+    ($xMax $yMax $zMin)
+    ($xMin $yMax $zMin)
+    ($xMin $yMin $zMax)
+    ($xMax $yMin $zMax)
+    ($xMax $yMax $zMax)
+    ($xMin $yMax $zMax)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ($nx $ny $nz) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 4 7 3));
+    }
+    outlet
+    {
+        type patch;
+        faces ((1 2 6 5));
+    }
+    sides
+    {
+        type symmetry;
+        faces ((0 1 5 4) (3 7 6 2));
+    }
+    top
+    {
+        type symmetry;
+        faces ((4 5 6 7));
+    }
+    road
+    {
+        type wall;
+        faces ((0 3 2 1));
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

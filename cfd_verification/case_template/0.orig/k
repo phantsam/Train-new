@@ -1,0 +1,47 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      k;
+}
+
+dimensions      [0 2 -2 0 0 0 0];
+
+// k = 1.5*(I*Uref)^2 with I = 5% turbulence intensity, Uref = 11.111 m/s
+internalField   uniform 0.463;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 0.463;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform 0.463;
+        value           uniform 0.463;
+    }
+    sides
+    {
+        type            symmetry;
+    }
+    top
+    {
+        type            symmetry;
+    }
+    road
+    {
+        type            kqRWallFunction;
+        value           uniform 0.463;
+    }
+    car
+    {
+        type            kqRWallFunction;
+        value           uniform 0.463;
+    }
+}
+
+// ************************************************************************* //
