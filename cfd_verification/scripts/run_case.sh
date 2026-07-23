@@ -62,10 +62,33 @@ echo "==> checkMesh"
 checkMesh > log.checkMesh 2>&1 || true
 
 echo "==> potentialFoam (initialization)"
+set +e
 potentialFoam -writep > log.potentialFoam 2>&1
+pf_rc=$?
+set -e
+if [[ $pf_rc -ne 0 ]]; then
+    if grep -q 'error in IOstream "sha1"' log.potentialFoam; then
+        echo "ERROR: potentialFoam crashed with the known Ubuntu-'openfoam'-package" >&2
+        echo "sha1/function-object bug. See the README's Requirements section:" >&2
+        echo "install the official openfoam.com build instead (apt.openfoam.com)." >&2
+    fi
+    exit $pf_rc
+fi
 
 echo "==> simpleFoam (300 iterations)"
+set +e
 simpleFoam > log.simpleFoam 2>&1
+sf_rc=$?
+set -e
+if [[ $sf_rc -ne 0 ]]; then
+    if grep -q 'error in IOstream "sha1"' log.simpleFoam; then
+        echo "ERROR: simpleFoam crashed with the known Ubuntu-'openfoam'-package" >&2
+        echo "sha1/function-object bug (any functionObject -- forceCoeffs included --" >&2
+        echo "crashes this specific apt package immediately). See the README's" >&2
+        echo "Requirements section: install the official openfoam.com build instead." >&2
+    fi
+    exit $sf_rc
+fi
 
 popd >/dev/null
 

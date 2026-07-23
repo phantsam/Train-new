@@ -55,19 +55,54 @@ example.
 
 ## Requirements
 
-OpenFOAM (v1912-compatible). On Ubuntu/Debian:
+OpenFOAM (v1912-compatible or newer).
+
+**Do not install via `sudo apt-get install openfoam`** (Ubuntu's
+`universe` packaging of OpenFOAM). It is broken in two independent ways,
+both confirmed while building this pipeline:
+
+1. Its `etc/bashrc` fails to source at all — it calls
+   `bin/foamEtcFile` and `bin/foamCleanPath`, which the package doesn't
+   actually ship.
+2. Far worse: **any** function object at all (`forceCoeffs`,
+   `wallShearStress`, even a bare `postProcess -dict ...` with nothing
+   else in it) crashes immediately with:
+   ```
+   FOAM FATAL IO ERROR:
+   error in IOstream "sha1" for operation ... operator<<(Ostream&, const word&)
+   file: sha1 at line 0.
+   ```
+   This happens before any field is even read, so it isn't fixable by
+   changing the dict — it's a genuine binary/ABI defect in that package
+   build. Since Cd here comes from the `forceCoeffs` function object,
+   this package cannot run this pipeline at all.
+
+Instead, install the official upstream build from openfoam.com:
 
 ```
-sudo apt-get install openfoam
+curl -s https://dl.openfoam.com/add-debian-repo.sh | sudo bash
+sudo apt-get update
+sudo apt-get install openfoam2312-default      # or whatever current version add-debian-repo.sh offers
+source /usr/lib/openfoam/openfoam2312/etc/bashrc
 ```
 
-Note: on Ubuntu's `openfoam` apt package, the shipped `etc/bashrc` is
-broken (it's missing `bin/foamEtcFile` and `bin/foamCleanPath`). Don't try
-to source it — `run_case.sh` detects this and exports the handful of
-environment variables actually needed (`WM_PROJECT_DIR`, `WM_PROJECT`,
-`WM_PROJECT_VERSION`) directly instead. If you're on a different
-OpenFOAM install where sourcing works normally, set `OPENFOAM_BASHRC` to
-your `etc/bashrc` path and it'll be sourced instead.
+(Exact package/version name may differ — `apt-cache search openfoam` after
+adding the repo will show what's available; pick the newest `openfoamNNNN-default`.)
+Then either source that `etc/bashrc` in your shell before running the
+scripts below, or point `run_case.sh` at it:
+
+```
+OPENFOAM_BASHRC=/usr/lib/openfoam/openfoam2312/etc/bashrc scripts/run_case.sh ...
+```
+
+`run_case.sh` also has a fallback for the broken Ubuntu `openfoam`
+package's missing bashrc (exports `WM_PROJECT_DIR`/`WM_PROJECT`/
+`WM_PROJECT_VERSION` directly instead of sourcing it) — that fallback
+fixes issue #1 above and got mesh generation working, but issue #2 (the
+`sha1` crash) is unavoidable with that package no matter what env vars are
+set. It's only there for cases where you don't need the `forceCoeffs`
+function object; for actually extracting Cd, use the official openfoam.com
+build.
 
 ## Usage
 
