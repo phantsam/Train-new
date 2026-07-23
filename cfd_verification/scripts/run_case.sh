@@ -39,8 +39,9 @@ fi
 
 echo "==> Setting up case in $WORK_DIR"
 rm -rf "$WORK_DIR"
+mkdir -p "$(dirname "$WORK_DIR")"
 cp -r "$TEMPLATE" "$WORK_DIR"
-mkdir -p "$WORK_DIR/0"
+mkdir -p "$WORK_DIR/0" "$WORK_DIR/constant/triSurface"
 cp -r "$WORK_DIR/0.orig/"* "$WORK_DIR/0/"
 
 echo "==> Converting $OBJ_FILE -> car.stl (normalized to 3.5 m)"
